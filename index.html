@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d0b">
+<title>NOW. Fitness</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d0b;color:white;font-family:Arial,sans-serif;padding-bottom:85px}
+header{padding:22px 20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:30px;font-weight:900;letter-spacing:2px}
+.green{color:#b8ff55}
+.page{display:none;padding:12px 20px}
+.page.active{display:block}
+h1{font-size:29px;margin:12px 0}
+h2{font-size:19px}
+p{color:#a5b0a7;line-height:1.5}
+.card{background:#151e18;border:1px solid #29352c;border-radius:17px;padding:18px;margin:14px 0}
+.quote{font-size:23px;font-weight:bold;line-height:1.4;color:white}
+button{background:#b8ff55;color:#10170c;border:0;border-radius:12px;padding:13px 17px;font-weight:bold;font-size:14px;cursor:pointer}
+input,select{width:100%;padding:13px;background:#202a23;color:white;border:1px solid #435044;border-radius:10px;margin:7px 0 13px}
+label{color:#b8ff55;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.number{font-size:27px;font-weight:bold;color:#b8ff55}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111812;border-top:1px solid #303c32;display:flex;justify-content:space-around;padding:12px 2px max(12px,env(safe-area-inset-bottom))}
+nav button{background:transparent;color:#aab5ac;padding:7px 4px;font-size:11px}
+nav button.active{color:#b8ff55}
+nav span{display:block;font-size:21px;margin-bottom:4px}
+.photo{width:100%;max-height:300px;object-fit:cover;border-radius:12px;margin-top:10px}
+.progress{height:10px;background:#303b32;border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:#b8ff55;width:0%}
+.entry{border-bottom:1px solid #354037;padding:12px 0}
+.small{font-size:12px;color:#89968c}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">NOW<span class="green">.</span></div>
+<div class="green">YOUR JOURNEY</div>
+</header>
+
+<section id="home" class="page active">
+<p>DEIN TAG. DEIN FORTSCHRITT.</p>
+<h1>Welcome back.</h1>
+<div class="card">
+<label>DAILY MOTIVATION</label>
+<div class="quote" id="quote"></div>
+<p>Ein neuer Tag. Eine neue Chance.</p>
+</div>
+<div class="stats">
+<div class="card">
+<div class="number" id="workoutCount">0</div>
+<p>Workouts</p>
+</div>
+<div class="card">
+<div class="number" id="dayCount">0</div>
+<p>Tage deiner Challenge</p>
+</div>
+</div>
+<div class="card">
+<h2>Deine Reise beginnt jetzt.</h2>
+<p>Bleib dran. Jeder Schritt zählt.</p>
+<button onclick="showPage('challenge')">Meine Challenge →</button>
+</div>
+</section>
+
+<section id="training" class="page">
+<p>WORKOUT TRACKER</p>
+<h1>Dein Training.</h1>
+<div class="card">
+<label>ÜBUNG</label>
+<input id="exercise" placeholder="z. B. Bankdrücken">
+<label>GEWICHT IN KG</label>
+<input id="weight" type="number" placeholder="40">
+<label>SÄTZE</label>
+<input id="sets" type="number" placeholder="3">
+<label>WIEDERHOLUNGEN</label>
+<input id="reps" type="number" placeholder="10">
+<button onclick="addWorkout()">Training speichern</button>
+</div>
+<div class="card">
+<h2>Dein Trainingstagebuch</h2>
+<div id="workouts"></div>
+</div>
+</section>
+
+<section id="challenge" class="page">
+<p>MY JOURNEY</p>
+<h1>365 DAYS.</h1>
+<p>Ein Jahr für deine persönliche Entwicklung.</p>
+<div class="card">
+<label>DEIN FORTSCHRITT</label>
+<div class="number" id="challengeDays">0 / 365</div>
+<div class="progress"><div id="bar"></div></div>
+<p id="challengeText">Deine Reise wartet auf dich.</p>
+</div>
+<div class="card">
+<h2>Tag 1 – Dein Startbild</h2>
+<p>Lade dein persönliches Erinnerungsbild hoch.</p>
+<input type="file" id="startPhoto" accept="image/*">
+<img id="startPreview" class="photo" hidden>
+</div>
+<div class="card">
+<h2>Tag 365 – Dein Rückblick</h2>
+<p id="endInfo">Dein Abschlussbild wird nach 365 Tagen freigeschaltet.</p>
+<input type="file" id="endPhoto" accept="image/*" disabled>
+<img id="endPreview" class="photo" hidden>
+</div>
+</section>
+
+<section id="progress" class="page">
+<p>YOUR DEVELOPMENT</p>
+<h1>Fortschritt.</h1>
+<div class="stats">
+<div class="card">
+<div class="number" id="totalWorkouts">0</div>
+<p>Trainings</p>
+</div>
+<div class="card">
+<div class="number" id="totalSets">0</div>
+<p>Gespeicherte Einträge</p>
+</div>
+</div>
+<div class="card">
+<h2>Deine Entwicklung</h2>
+<p>Hier kannst du deine Trainingseinträge verfolgen.</p>
+<div id="history"></div>
+</div>
+</section>
+
+<section id="profile" class="page">
+<p>PERSONAL SETTINGS</p>
+<h1>Dein Profil.</h1>
+<div class="card">
+<label>DEIN NAME</label>
+<input id="userName" placeholder="Dein Name">
+<label>DEIN FITNESSZIEL</label>
+<select id="goal">
+<option>Muskelaufbau</option>
+<option>Kraft verbessern</option>
+<option>Ausdauer verbessern</option>
+<option>Allgemeine Fitness</option>
+</select>
+<button onclick="saveProfile()">Profil speichern</button>
+<p id="profileMessage"></p>
+</div>
+<div class="card">
+<h2>NOW.</h2>
+<p>Train smart. Stay consistent. Believe in yourself.</p>
+</div>
+</section>
+
+<nav>
+<button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Home</button>
+<button data-page="training" onclick="showPage('training')"><span>♧</span>Training</button>
+<button data-page="challenge" onclick="showPage('challenge')"><span>◷</span>365 Tage</button>
+<button data-page="progress" onclick="showPage('progress')"><span>▥</span>Stats</button>
+<button data-page="profile" onclick="showPage('profile')"><span>♙</span>Profil</button>
+</nav>
+
+<script>
+const quotes=[
+"Du musst nicht perfekt sein. Du musst anfangen.",
+"Disziplin bringt dich weiter, auch wenn Motivation fehlt.",
+"Jeder kleine Schritt ist ein Fortschritt.",
+"Deine Zukunft beginnt mit deinen Entscheidungen heute.",
+"Gib nicht auf, nur weil es schwierig wird.",
+"Erfolg entsteht durch Beständigkeit.",
+"Arbeite für deine Ziele, nicht für die Anerkennung anderer.",
+"Ein schlechter Tag ist kein schlechtes Leben.",
+"Bleib geduldig. Entwicklung braucht Zeit.",
+"Du bist stärker, als du denkst.",
+"Mach heute etwas, worauf du morgen stolz bist.",
+"Dein einziger Vergleich ist dein eigenes Ich von gestern."
+];
+const today=new Date();
+const dayOfYear=Math.floor((today-new Date(today.getFullYear(),0,0))/86400000);
+document.getElementById('quote').textContent="„"+quotes[(dayOfYear-1)%quotes.length]+"“";
+
+function get(key,fallback){
+try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
+}
+function put(key,value){localStorage.setItem(key,JSON.stringify(value))}
+let workouts=get('nowWorkouts',[]);
+let startDate=get('nowStartDate',null);
+
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelector('[data-page="'+id+'"]').classList.add('active');
+update();
+window.scrollTo(0,0);
+}
+
+function addWorkout(){
+const name=document.getElementById('exercise').value.trim();
+const weight=document.getElementById('weight').value;
+const sets=document.getElementById('sets').value;
+const reps=document.getElementById('reps').value;
+if(!name||!weight||!sets||!reps||Number(weight)<0||Number(sets)<1||Number(reps)<1){
+alert('Bitte fülle alle Felder korrekt aus.');return;
+}
+workouts.unshift({name,weight,sets,reps,date:new Date().toLocaleDateString('de-DE')});
+put('nowWorkouts',workouts);
+document.getElementById('exercise').value='';
+document.getElementById('weight').value='';
+document.getElementById('sets').value='';
+document.getElementById('reps').value='';
+update();
+alert('Training gespeichert!');
+}
+
+function update(){
+document.getElementById('workoutCount').textContent=workouts.length;
+document.getElementById('totalWorkouts').textContent=workouts.length;
+document.getElementById('totalSets').textContent=workouts.reduce((s,w)=>s+Number(w.sets),0);
+const list=workouts.map(w=>'<div class="entry"><b>'+escapeHTML(w.name)+'</b><p>'+escapeHTML(w.sets)+' Sätze · '+escapeHTML(w.reps)+' Wiederholungen · '+escapeHTML(w.weight)+' kg</p><span class="small">'+escapeHTML(w.date)+'</span></div>').join('')||'<p>Noch keine Trainings gespeichert.</p>';
+document.getElementById('workouts').innerHTML=list;
+document.getElementById('history').innerHTML=list;
+let days=0;
+if(startDate){
+days=Math.max(0,Math.floor((Date.now()-new Date(startDate).getTime())/86400000));
+}
+const count=Math.min(days,365);
+document.getElementById('dayCount').textContent=count;
+document.getElementById('challengeDays').textContent=count+' / 365';
+document.getElementById('bar').style.width=(count/365*100)+'%';
+document.getElementById('challengeText').textContent=startDate?'Deine Reise läuft seit '+new Date(startDate).toLocaleDateString('de-DE'): 'Lade dein Startbild hoch, um deine Challenge zu beginnen.';
+document.getElementById('endPhoto').disabled=!startDate||days<365;
+document.getElementById('endInfo').textContent=!startDate?'Beginne zuerst deine Challenge.':days<365?'Noch '+(365-days)+' Tage bis zum Abschlussbild.':'Dein Abschlussbild ist freigeschaltet!';
+}
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function saveProfile(){
+put('nowName',document.getElementById('userName').value);
+put('nowGoal',document.getElementById('goal').value);
+document.getElementById('profileMessage').textContent='Profil gespeichert!';
+}
+document.getElementById('userName').value=get('nowName','');
+document.getElementById('goal').value=get('nowGoal','Muskelaufbau');
+
+async function savePhoto(file,key,preview){
+if(!file)return;
+if(!file.type.startsWith('image/'))return;
+const img=new Image();
+const url=URL.createObjectURL(file);
+img.onload=()=>{
+const canvas=document.createElement('canvas');
+const scale=Math.min(1,1000/Math.max(img.width,img.height));
+canvas.width=img.width*scale;
+canvas.height=img.height*scale;
+canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+const data=canvas.toDataURL('image/jpeg',0.75);
+try{
+put(key,data);
+document.getElementById(preview).src=data;
+document.getElementById(preview).hidden=false;
+if(key==='nowStartPhoto'&&!startDate){
+startDate=new Date().toISOString();
+put('nowStartDate',startDate);
+update();
+}
+}catch(e){alert('Das Bild ist zu groß. Bitte wähle ein kleineres Bild.');}
+URL.revokeObjectURL(url);
+};
+img.src=url;
+}
+document.getElementById('startPhoto').addEventListener('change',e=>savePhoto(e.target.files[0],'nowStartPhoto','startPreview'));
+document.getElementById('endPhoto').addEventListener('change',e=>savePhoto(e.target.files[0],'nowEndPhoto','endPreview'));
+
+function loadPhotos(){
+const start=get('nowStartPhoto',null);
+const end=get('nowEndPhoto',null);
+if(start){document.getElementById('startPreview').src=start;document.getElementById('startPreview').hidden=false;}
+if(end){document.getElementById('endPreview').src=end;document.getElementById('endPreview').hidden=false;}
+}
+loadPhotos();
+update();
+</script>
+</body>
+</html>
